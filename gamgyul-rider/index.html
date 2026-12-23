@@ -88,13 +88,13 @@ h1,h2,.j{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400}
  <div class="pn" data-p="set"><header><button class="bk"></button><h2>설정</h2></header><div class="st"><label for="vol">소리 크기</label><input id="vol" type="range" min="0" max="100"><span>그림자</span><div class="seg" id="osh"></div><span>화면 선명도</span><div class="seg" id="ohd"></div></div><div id="appbox"></div><div><h2>조작법</h2><dl id="keys">
   <dt>8 / 5</dt><dd>가속 / 브레이크, 후진</dd>
   <dt>4 / 6</dt><dd>왼쪽 / 오른쪽</dd>
-  <dt>Shift 또는 Z</dt><dd>꺾으면서 드리프트. 길게 누를수록 깊고, 떼도 잠깐 이어짐</dd>
+  <dt>Shift 또는 Z</dt><dd>꺾으면서 드리프트. 오래 끌수록 점점 더 깊이 말림</dd>
   <dt>Ctrl 또는 X</dt><dd>부스터 (자동차 2칸, 바이크 3칸)</dd>
-  <dt>드리프트 직후 8</dt><dd>뗐다 다시 누르면 순간 가속</dd>
+  <dt>드리프트 직후 8</dt><dd>뗐다 다시 누르면 순간 가속. 단, 8을 떼면 쓰던 부스터는 끊김</dd>
   <dt>GO 순간 8</dt><dd>타이밍 맞으면 출발 부스터</dd>
   <dt>Space</dt><dd>스퍼트. 드리프트하면 귤 게이지가 차고, 모은 만큼 가속</dd>
   <dt>부스터 후반</dt><dd>불꽃이 하나로 모이며 저절로 더 빨라짐</dd>
-  <dt>뒤차일 때</dt><dd>앞차 뒤에 바짝 붙으면 바람 타기로 확 빨라짐</dd>
+  <dt>끌면서 4 / 6 톡톡</dt><dd>톡톡이. 칠 때마다 조금씩 빨라짐</dd><dt>뒤차일 때</dt><dd>앞차 뒤에 바짝 붙으면 바람 타기로 확 빨라짐</dd>
   <dt>반대로 꺾고 Shift</dt><dd>연속 드리프트</dd>
   <dt>R / Esc / M</dt><dd>트랙 복귀, 일시정지, 소리</dd>
  </dl></div></div>
@@ -1003,16 +1003,17 @@ G.clock=0;G.upAt=-9;
 /* 견인: 온라인에서 1등과 35m 넘게 벌어지면 거리에 비례해 최고 속도가 오름 (400m에서 +22%) */
 function towOf(k){if(!G.online||k!==me||k.ai||G.st!='race')return 0;let l=0;for(const o of karts)if(o!==k&&!o.gone)l=Math.max(l,(o.s-k.s)*SEG);const v=clamp((l-35)/365,0,1)*.22;G.tow=lerp(G.tow||0,v,.02);if(G.tow>.02)G.towed=true;return G.tow}
 function stepMe(k,dt){let s=mod(k.s,N),fx=Math.sin(k.h),fz=Math.cos(k.h);const lx=fz,lz=-fx;
- const up=touch?!key.d:key.u,inp=key.l-key.r;{const q=(k.drift?16:12)*dt;k.steer+=clamp(inp-k.steer,-q,q)}
+ const up=touch?!key.d:key.u,inp=key.l-key.r;{const q=(k.drift?14:9)*dt;k.steer+=clamp(inp-k.steer,-q,q)}
  let vf=k.vx*fx+k.vz*fz,vl=k.vx*lx+k.vz*lz,sp=Math.hypot(k.vx,k.vz);
  if(k.exOn){k.ex=Math.max(0,k.ex-dt/EXT);if(!k.ex)k.exOn=0}else{const e0=k.ex;k.ex=Math.min(1,k.ex+dt/(k.drift?14:70));if(e0<1&&k.ex==1){sub('스퍼트 가득!',.8);beep(84,.15,.1)}}
+ k.nu=up?0:(k.nu||0)+dt;if(k.nu>.07&&(k.boost>0||k.morph>0||k.exOn)){k.boost=k.morph=k.half=0;k.tier=0;k.exOn=0}
  const on=k.boost>0||k.morph>0||k.exOn>0,bon=(k.exOn?k.boost>0||k.morph>0?4:9:0)+(k.morph>0?17.8:k.boost>0?k.bv:0),tow=towOf(k),max=34.5*k.d.v*(1+tow)+bon+(k.dr>0?bon>0?5:12.5:0),acc=(k.dr>0?60:on?46:21)*k.d.a*(1+tow);
  if(up||on||k.dr>0){if(vf<max)vf+=acc*dt*Math.max(.12,1-Math.max(0,vf)/max*(on?.6:.88));else vf-=14*dt}
  else vf-=Math.sign(vf)*Math.min(Math.abs(vf),7*dt);
  if(key.d)vf>0?vf-=42*dt:vf>-11&&(vf-=16*dt);
  if(!(k.airT>.1))vf-=k.sl*13*dt;
  k.slip=sp>6?Math.atan2(vl,Math.abs(vf)):0; /* 진행 방향이 왼쪽이면 + */
- if(!k.drift&&key.s&&inp&&vf>15){k.drift=true;k.dt=0;k.lat=.1;k.hold=0;k.w=(k.w||0)+inp*3.1}
+ if(!k.drift&&key.s&&inp&&vf>15){k.drift=true;k.dt=0;k.lat=.1;k.hold=0;k.w=(k.w||0)+inp*2.6}
  /* 연속 드리프트: 미끄러지는 중이나 직후에 반대로 꺾고 드리프트 키 */
  if(k.tap){if(inp*k.slip>0&&(k.drift||k.win>0)&&Math.abs(k.slip)>.1&&vf>12){k.chain++;k.ct=1.6;k.drift=true;k.dt=0;k.hold=.2;k.lat=.1;k.gauge+=.1;}k.tap=0}
  k.ct-=dt;if(k.ct<0)k.chain=0;
@@ -1020,21 +1021,23 @@ function stepMe(k,dt){let s=mod(k.s,N),fx=Math.sin(k.h),fz=Math.cos(k.h);const l
  const ctr=k.drift&&inp*k.slip>0;k.opp=ctr?(k.opp||0)+dt:0;
  k.lat=ctr&&!key.s?0:Math.max(0,(k.lat||0)-dt);if(k.drift&&key.s)k.lat=Math.max(k.lat,inp&&!ctr?lerp(.5,1.4,k.hold):.08);else if(k.drift&&!inp)k.lat=Math.min(k.lat,.1);k.sw=k.opp>.16||!ctr&&inp?.3:Math.max(0,(k.sw||0)-dt);
  const hs=key.s||k.drift&&k.lat>0;if(k.drift&&key.s&&!ctr)k.hold=Math.min(1,(k.hold||0)+dt/.95);else if(ctr)k.hold=.25;else if(k.drift&&!key.s)k.hold=Math.max(0,k.hold-dt*.3);k.rel=hs?0:k.rel+dt;
- const was=k.drift;if(k.drift){k.dt+=dt;if(!hs&&Math.abs(k.slip)<.12||sp<8)k.drift=false}
+ k.dp=k.drift?Math.min(1,(k.dp||0)+(hs&&!ctr?dt/2.2:ctr?-dt*3:0)):0;k.dp=Math.max(0,k.dp);
+ if(!k.drift)k.tv=sp;const was=k.drift;if(k.drift){k.dt+=dt;if(!hs&&Math.abs(k.slip)<.12||sp<8)k.drift=false}
  /* 회전 관성: 핸들은 회전 속도를 밀어 줄 뿐이고, 각도는 타이어 힘과 균형을 이루며 잡힘 */
  const A=Math.abs(k.slip),ice=COURSE[ci].gr?.72:1;let wT,wr;
- if(k.drift){wr=ctr?18:14;wT=hs?k.steer*k.d.h*(ctr?4.4:lerp(4.3,5,k.hold)*Math.max(0,1-A/lerp(.68,1.22,k.hold)*lerp(1.16,.98,k.d.st))):k.slip*2.4+k.steer*k.d.h*1.1}
+ if(k.drift){wr=ctr?18:14;wT=hs?k.steer*k.d.h*(ctr?4.4:lerp(3.5,4.3,k.hold)*(1+.34*k.dp)*Math.max(0,1-A/(lerp(.6,1.2,k.hold)+.5*k.dp)*lerp(1.16,.98,k.d.st))):k.slip*2.4+k.steer*k.d.h*1.1}
  else{wr=20;wT=k.steer*k.d.h*(COURSE[ci].gr||1)*lerp(2.75,1.72,clamp(vf/40,0,1))*clamp(vf/9,-1,1)}
  if(k.airT>.1)wT*=.5;if(k.v3.bike&&on&&!k.drift)wT+=Math.sin(G.clock*7.3)*.13; /* 바이크는 부스터 때 앞바퀴가 살짝 흔들림 */
  k.w=lerp(k.w||0,wT,1-Math.exp(-wr*dt));
+ k.tkT=(k.tkT||0)+dt;if(inp&&inp!==k.pi&&k.drift&&k.dt>.12&&up&&k.tkT>.05&&!(k.airT>.1)){const v=Math.hypot(vf,vl),c=Math.max(max+4.2,(k.tv||0)+1.5);if(v>12){if(v<c){const q=Math.min(1.25,c-v);vf*=1+q/v;vl*=1+q/v}k.lat=Math.max(k.lat,.32);k.tkN=k.tkT<.45?(k.tkN||0)+1:1;k.tkT=0;if(k.tkN>1){sub('톡톡! x'+k.tkN,.5);beep(80+Math.min(12,k.tkN),.05,.09);for(const e of[1,-1])sprk(k.x-fx*.8+lx*e*.45,k.y+.12,k.z-fz*.8+lz*e*.45,k.vx*.5,1.6,k.vz*.5,0xffd23f)}}}k.pi=inp;
  const wx=fx*vf+fz*vl,wz=fz*vf-fx*vl; /* 차체가 돌아도 관성은 원래 방향 유지 */
  k.h+=k.w*dt;k.vs=lerp(k.vs,k.w,1-Math.exp(-10*dt));
  fx=Math.sin(k.h);fz=Math.cos(k.h);
  vf=wx*fx+wz*fz;vl=wx*fz-wz*fx;
  /* 타이어 마찰: 일정한 힘 + 미끄러지는 속도에 비례한 힘. 일정한 힘 덕분에 끝에서 탁 잡힘 */
- const L=Math.abs(vl),rl=clamp(k.rel/.32,0,1),fric=(k.drift?ctr?46+4.5*L:hs?30+2.35*L:30+56*rl+(2.35+2.8*rl)*L:16+14*L)*ice*lerp(.8,1.06,k.d.st)*(k.airT>.1?0:1)*(k.bmT>.08?.28:1),s0=Math.hypot(vf,vl);
+ const L=Math.abs(vl),rl=clamp(k.rel/.32,0,1),fric=(k.drift?ctr?46+4.5*L:hs?22+1.75*L+k.dp*(15+1.5*L):22+54*rl+(1.75+2.6*rl)*L:16+14*L)*ice*lerp(.8,1.06,k.d.st)*(k.airT>.1?0:1)*(k.bmT>.08?.28:1),s0=Math.hypot(vf,vl);
  vl-=Math.sign(vl)*Math.min(L,fric*dt);
- const s1=Math.hypot(vf,vl);if(s1>1&&vf>0){const q=1+(s0/s1-1)*(k.drift?hs&&!ctr?.95:.99:.92);vf*=q;vl*=q}
+ const s1=Math.hypot(vf,vl);if(s1>1&&vf>0){const q=1+(s0/s1-1)*(k.drift?hs&&!ctr?.92:.98:.92);vf*=q;vl*=q}
  k.vx=fx*vf+fz*vl;k.vz=fz*vf-fx*vl;
  if(k.drift&&!(k.airT>.1)&&(Math.abs(k.slip)>.12||hs)){const gg=Math.max(Math.abs(k.slip),ctr||k.sw>0&&inp?.5:0)*sp*dt*k.d.g/51;k.gauge+=gg;if(k.gauge>=1){if(k.stock<cap(k)){k.stock++;k.gauge=0;beep(76,.12,.15);beep(81,.25,.12);drawSlots()}else k.gauge=1}}
  if(k.drift&&infOn()&&k.dt>=.08&&k.dt-dt<.08&&k.stock<cap(k)){k.stock=cap(k);k.gauge=1;drawSlots();sub('부스터 가득!',.7);beep(76,.1,.15);beep(81,.1,.12);beep(88,.25,.12)}
@@ -1441,7 +1444,7 @@ window.__game={infOn,ranksOf,ren,KT,score,badN,build,MT,mtSeek,get snd(){return 
 if(!named())nameAsk();
 
 /* ---------- 앱: 설치, 자동 업데이트, 기록 옮기기 ---------- */
-const BUILD='1.4',WEB=/^https?:$/.test(location.protocol);
+const BUILD='1.5',WEB=/^https?:$/.test(location.protocol);
 (()=>{const box=document.createElement('div');box.id='app';box.innerHTML='<button id="ains" hidden>앱으로 설치</button><button id="aout">기록 내보내기</button><button id="ain">기록 불러오기</button><input id="afl" type="file" accept=".json,application/json" hidden><p id="amsg" role="status"></p>';($('appbox')||$('menu')).append(box);
  const bar=document.createElement('div');bar.id='upd';bar.hidden=true;bar.innerHTML='<b>새 버전이 나왔음</b><button>지금 업데이트</button>';document.body.append(bar);
  const say=t=>$('amsg').textContent=t,ver='앱 버전 '+BUILD;say(ver);
