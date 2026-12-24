@@ -1267,7 +1267,7 @@ pickIn('tabs',i=>gtab=i);pickIn('krt',i=>{if(kOwn(i)){G.kart=i;store.set('kart',
 pickIn('osh',i=>{OPT.sh=i==0;optSet()});pickIn('ohd',i=>{OPT.hd=i==1;pw=0;optSet()});$('vol').oninput=e=>{OPT.vol=e.target.value/100;setMute(!+e.target.value);optSet()};$('vol').onchange=()=>{audio();beep(76,.15,.2)};
 /* ---------- 라이센스: 타임어택과 따로 치르는 시험 ----------
    단계마다 맵 두 개. 둘 다 기준 시간 안에 완주하면 그 라이센스를 얻음. 기록도 순위도 타임어택과 안 섞임 */
-const LIC=[{n:'루키',d:'처음부터 가지고 있음',m:[]},{n:'L3',d:'기본 코너 돌기',m:[[0,148],[1,163]]},{n:'L2',d:'긴 드리프트와 S자 코너',m:[[3,120],[5,142]]},{n:'L1',d:'미끄러운 길과 급코너',m:[[2,150],[11,85]]},{n:'Pro',d:'가장 빠른 사람만',m:[[9,144],[15,69]]}],LKT=[3,5];
+const LIC=[{n:'루키',d:'처음부터 가지고 있음',m:[]},{n:'L3',d:'기본 코너 돌기',m:[[0,148],[1,163]]},{n:'L2',d:'긴 드리프트와 S자 코너',m:[[3,120],[5,142]]},{n:'L1',d:'미끄러운 길과 급코너',m:[[2,145],[11,81]]},{n:'Pro',d:'가장 빠른 사람만',m:[[9,148],[15,73]]}],LKT=[3,5];
 const LK=i=>COURSE[i].id||'c0:',LR=()=>{const o=store.get('lic');return o&&typeof o=='object'&&!Array.isArray(o)?o:{}},licOk=(m,get)=>{const t=get(LK(m[0]));return t>0&&t<=m[1]+1e-6},licHas=(l,get)=>!l||LIC[l].m.every(m=>licOk(m,get)),licLv=get=>{let l=0;while(l<LIC.length-1&&licHas(l+1,get))l++;return l};
 const myL=k=>{const e=LR()[k];return e&&e.t>0?e.t:0},LV=()=>licLv(myL),badge=l=>`<span class="lb l${l}">${LIC[l].n}</span>`;
 let ltab=0,lkt=LKT.includes(store.get('lkt'))?store.get('lkt'):5;
@@ -1533,7 +1533,7 @@ window.__game={LIC,LV,licGo,licAni,LR,myL,WR,rdb,infOn,ranksOf,ren,KT,score,badN
 if(!named())nameAsk();
 
 /* ---------- 앱: 설치, 자동 업데이트, 기록 옮기기 ---------- */
-const BUILD='2.2',WEB=/^https?:$/.test(location.protocol);
+const BUILD='2.3',WEB=/^https?:$/.test(location.protocol);
 (()=>{const box=document.createElement('div');box.id='app';box.innerHTML='<button id="ains" hidden>앱으로 설치</button><button id="aout">기록 내보내기</button><button id="ain">기록 불러오기</button><input id="afl" type="file" accept=".json,application/json" hidden><p id="amsg" role="status"></p>';($('appbox')||$('menu')).append(box);
  const bar=document.createElement('div');bar.id='upd';bar.hidden=true;bar.innerHTML='<b>새 버전이 나왔음</b><button>지금 업데이트</button>';document.body.append(bar);
  const say=t=>$('amsg').textContent=t,ver='앱 버전 '+BUILD;say(ver);
